@@ -564,7 +564,8 @@ internal sealed class QuickPingForm : Form
         };
 
         _btnTimestamp = CreateMiniToolButton("🕒 Saat", () => _app.SetShowTimestamp(!_app.Settings.ShowTimestamp));
-        _btnCopy = CreateMiniToolButton("📋 Kopyala", () =>
+        _btnCopy = CreateMiniToolButton("📋 Kopyala", () => { });
+        _btnCopy.Click += (_, _) =>
         {
             _app.CopySummaryAndLog();
             _btnCopy.Text = "✓ Kopyalandı";
@@ -576,7 +577,7 @@ internal sealed class QuickPingForm : Form
                 if (!IsDisposed) _btnCopy.Text = "📋 Kopyala";
             };
             resetTimer.Start();
-        });
+        };
         _btnClear = CreateMiniToolButton("🧹 Temizle", () => _app.ClearLog());
 
         logToolsFlow.Controls.Add(_btnTimestamp);
