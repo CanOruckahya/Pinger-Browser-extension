@@ -632,7 +632,7 @@ internal sealed class QuickPingForm : Form
 
         _toolTip.SetToolTip(_btnMode, "Basic / Advanced görünüm geçişi");
         _toolTip.SetToolTip(_btnHeaderSetup, "Tarayıcı eklentisi ve Native Host kurulumu");
-        _toolTip.SetToolTip(_btnNotify, "Kesinti (3+ timeout) ve geri dönüş bildirimi");
+        _toolTip.SetToolTip(_btnNotify, "Durum değişikliği bildirimi (aktif / offline)");
         _toolTip.SetToolTip(_btnPinMini, "Sağ altta sabitlenebilir mini çubuğa geç");
         _toolTip.SetToolTip(_btnHide, "Sistem tepsisine gizle (Esc)");
 

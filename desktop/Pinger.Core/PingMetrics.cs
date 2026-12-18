@@ -27,6 +27,13 @@ public enum WatchAlertKind
     Recovered
 }
 
+public enum HostWatchState
+{
+    Unknown,
+    Online,
+    Offline
+}
+
 public sealed record PingSample(
     int Seq,
     bool Ok,
@@ -59,7 +66,7 @@ public sealed class PingStatsTracker
     private int _received;
     private int _lost;
     private int _failCount;
-    private bool _wasDown;
+    private HostWatchState _watchState = HostWatchState.Unknown;
 
     public int Sent
     {
@@ -84,6 +91,11 @@ public sealed class PingStatsTracker
     public PingSample? LastSample
     {
         get { lock (_sync) return _samples.Count > 0 ? _samples[^1] : null; }
+    }
+
+    public HostWatchState WatchState
+    {
+        get { lock (_sync) return _watchState; }
     }
 
     public int? MinRtt
@@ -157,21 +169,30 @@ public sealed class PingStatsTracker
             if (!sample.Ok)
             {
                 _failCount++;
-                if (_failCount == DownAlertThreshold && !_wasDown)
+                if (_failCount >= DownAlertThreshold)
                 {
-                    _wasDown = true;
-                    return WatchAlertKind.Down;
+                    if (_watchState == HostWatchState.Online)
+                    {
+                        _watchState = HostWatchState.Offline;
+                        return WatchAlertKind.Down;
+                    }
+
+                    if (_watchState == HostWatchState.Unknown)
+                    {
+                        _watchState = HostWatchState.Offline;
+                    }
                 }
                 return WatchAlertKind.None;
             }
 
             _failCount = 0;
-            if (_wasDown)
+            if (_watchState == HostWatchState.Offline)
             {
-                _wasDown = false;
+                _watchState = HostWatchState.Online;
                 return WatchAlertKind.Recovered;
             }
 
+            _watchState = HostWatchState.Online;
             return WatchAlertKind.None;
         }
     }
@@ -186,7 +207,7 @@ public sealed class PingStatsTracker
             _received = 0;
             _lost = 0;
             _failCount = 0;
-            _wasDown = false;
+            _watchState = HostWatchState.Unknown;
         }
     }
 

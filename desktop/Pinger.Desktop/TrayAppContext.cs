@@ -482,16 +482,16 @@ internal sealed class TrayAppContext : ApplicationContext
         {
             _trayIcon.ShowBalloonTip(
                 5000,
-                "Pinger — Kesinti Uyarısı",
-                $"{CurrentTarget} yanıt vermiyor (3+ ardışık timeout).",
+                "Pinger — Hedef Offline Oldu",
+                $"{CurrentTarget} offline oldu (yanıt vermiyor).",
                 ToolTipIcon.Warning);
         }
         else if (alert == WatchAlertKind.Recovered)
         {
             _trayIcon.ShowBalloonTip(
                 5000,
-                "Pinger — Bağlantı Geri Döndü",
-                $"{CurrentTarget} tekrar cevap vermeye başladı.",
+                "Pinger — Hedef Aktif Oldu",
+                $"{CurrentTarget} aktif oldu (yanıt veriyor).",
                 ToolTipIcon.Info);
         }
     }

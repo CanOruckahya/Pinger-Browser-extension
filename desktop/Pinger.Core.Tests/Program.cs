@@ -106,9 +106,12 @@ internal static class Program
 
     private static void TestPingStatsTracker()
     {
+        // Scenario 1: Starting on an online host
         var tracker = new PingStatsTracker();
+        AssertEqual(HostWatchState.Unknown, tracker.WatchState, "Initial watch state should be Unknown");
 
         AssertEqual(WatchAlertKind.None, tracker.RecordSample(MakeSample(1, true, 10)), "Sample 1 ok");
+        AssertEqual(HostWatchState.Online, tracker.WatchState, "Watch state becomes Online silently");
         AssertEqual(WatchAlertKind.None, tracker.RecordSample(MakeSample(2, true, 20)), "Sample 2 ok");
         AssertEqual(WatchAlertKind.None, tracker.RecordSample(MakeSample(3, true, 31)), "Sample 3 ok");
 
@@ -120,18 +123,26 @@ internal static class Program
         AssertEqual(31, tracker.MaxRtt, "Max RTT");
         AssertEqual(20, tracker.AvgRtt, "Avg RTT");
 
-        // 3 consecutive timeouts trigger Down alert exactly once
-        AssertEqual(WatchAlertKind.None, tracker.RecordSample(MakeSample(4, false, null)), "Fail 1");
-        AssertEqual(WatchAlertKind.None, tracker.RecordSample(MakeSample(5, false, null)), "Fail 2");
-        AssertEqual(WatchAlertKind.Down, tracker.RecordSample(MakeSample(6, false, null)), "Fail 3 triggers Down");
-        AssertEqual(WatchAlertKind.None, tracker.RecordSample(MakeSample(7, false, null)), "Fail 4 should not duplicate Down");
+        // Transient 1-2 timeouts + reply stays silent (no false Offline/Online alert)
+        AssertEqual(WatchAlertKind.None, tracker.RecordSample(MakeSample(4, false, null)), "Transient fail 1");
+        AssertEqual(WatchAlertKind.None, tracker.RecordSample(MakeSample(5, false, null)), "Transient fail 2");
+        AssertEqual(WatchAlertKind.None, tracker.RecordSample(MakeSample(6, true, 12)), "Reply after 2 fails should not trigger alert");
+        AssertEqual(HostWatchState.Online, tracker.WatchState, "Watch state remains Online");
 
-        // Next success triggers Recovered alert
-        AssertEqual(WatchAlertKind.Recovered, tracker.RecordSample(MakeSample(8, true, 15)), "Recovery alert");
-        AssertEqual(WatchAlertKind.None, tracker.RecordSample(MakeSample(9, true, 15)), "No duplicate recovery");
+        // 3 consecutive timeouts from Online trigger Down (Offline) alert once
+        AssertEqual(WatchAlertKind.None, tracker.RecordSample(MakeSample(7, false, null)), "Fail 1");
+        AssertEqual(WatchAlertKind.None, tracker.RecordSample(MakeSample(8, false, null)), "Fail 2");
+        AssertEqual(WatchAlertKind.Down, tracker.RecordSample(MakeSample(9, false, null)), "Fail 3 triggers Down");
+        AssertEqual(HostWatchState.Offline, tracker.WatchState, "Watch state is Offline");
+        AssertEqual(WatchAlertKind.None, tracker.RecordSample(MakeSample(10, false, null)), "Fail 4 should not duplicate Down");
+
+        // Next success triggers Recovered (Aktif) alert once
+        AssertEqual(WatchAlertKind.Recovered, tracker.RecordSample(MakeSample(11, true, 15)), "Recovery alert");
+        AssertEqual(HostWatchState.Online, tracker.WatchState, "Watch state returns to Online");
+        AssertEqual(WatchAlertKind.None, tracker.RecordSample(MakeSample(12, true, 15)), "No duplicate recovery");
 
         // Sliding 30-sample cap
-        for (int i = 10; i <= 50; i++)
+        for (int i = 13; i <= 50; i++)
         {
             tracker.RecordSample(MakeSample(i, true, i));
         }
@@ -146,6 +157,31 @@ internal static class Program
         AssertEqual(0, tracker.Sent, "Reset should clear Sent");
         AssertEqual(0, tracker.Samples.Count, "Reset should clear Samples");
         Assert(tracker.LastSample is null, "Reset should clear LastSample");
+        AssertEqual(HostWatchState.Unknown, tracker.WatchState, "Reset should restore WatchState to Unknown");
+
+        // Scenario 2: Starting on an already-offline host -> first 3+ timeouts MUST NOT notify
+        var offlineStart = new PingStatsTracker();
+        AssertEqual(WatchAlertKind.None, offlineStart.RecordSample(MakeSample(1, false, null)), "Initial fail 1 silent");
+        AssertEqual(WatchAlertKind.None, offlineStart.RecordSample(MakeSample(2, false, null)), "Initial fail 2 silent");
+        AssertEqual(WatchAlertKind.None, offlineStart.RecordSample(MakeSample(3, false, null)), "Initial fail 3 silent");
+        AssertEqual(HostWatchState.Offline, offlineStart.WatchState, "Watch state becomes Offline silently on initial 3 timeouts");
+        AssertEqual(WatchAlertKind.None, offlineStart.RecordSample(MakeSample(4, false, null)), "Initial fail 4 silent");
+
+        // When it finally answers, notify Aktif (Recovered)
+        AssertEqual(WatchAlertKind.Recovered, offlineStart.RecordSample(MakeSample(5, true, 18)), "First reply after initial offline notifies Aktif");
+        AssertEqual(HostWatchState.Online, offlineStart.WatchState, "Watch state is now Online");
+
+        // Then if it goes down again, notify Offline (Down)
+        AssertEqual(WatchAlertKind.None, offlineStart.RecordSample(MakeSample(6, false, null)), "Drop fail 1");
+        AssertEqual(WatchAlertKind.None, offlineStart.RecordSample(MakeSample(7, false, null)), "Drop fail 2");
+        AssertEqual(WatchAlertKind.Down, offlineStart.RecordSample(MakeSample(8, false, null)), "Drop fail 3 notifies Offline");
+
+        // Scenario 3: Initial 1 timeout (e.g., ARP miss) followed by reply stays silent
+        var arpMiss = new PingStatsTracker();
+        AssertEqual(WatchAlertKind.None, arpMiss.RecordSample(MakeSample(1, false, null)), "Initial single timeout silent");
+        AssertEqual(HostWatchState.Unknown, arpMiss.WatchState, "Still Unknown after 1 timeout");
+        AssertEqual(WatchAlertKind.None, arpMiss.RecordSample(MakeSample(2, true, 5)), "Reply after 1 initial timeout transitions Unknown->Online silently");
+        AssertEqual(HostWatchState.Online, arpMiss.WatchState, "Watch state is Online");
     }
 
     private static PingSample MakeSample(int seq, bool ok, int? rtt) =>
