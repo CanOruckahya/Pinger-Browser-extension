@@ -93,12 +93,28 @@ Açık web sayfanızı `F5` ile yenileyin. Herhangi bir IP'yi seçin veya sağ t
 
 </details>
 
+## Pinger Desktop (Windows `.exe`)
+
+Tarayıcıdan bağımsız olarak görev çubuğu sağ alt tepsisinde yaşayan hızlı masaüstü uygulaması:
+
+- **Ultra Hızlı Sağ Alt Popup (`Ctrl + Alt + P` veya tek tık):**
+  - **Basic Mod (varsayılan):** Açılır açılmaz odaklanan IP/Host kutusu (`Enter` ile anında ping), son hedefler için hızlı çipler, canlı gecikme grafiği ve renkli çıktı.
+  - **Advanced Mod:** Tam **Ping (`-t` / `4` / `10`)**, **Tracert**, **TCP Port Tarayıcı**, **DNS / Reverse PTR**, 4 canlı istatistik kartı, kesinti/geri dönüş bildirimleri (`🔔`) ve zaman damgalı/kopyalanabilir konsol.
+  - **Sabit Mini Çubuk (`📌`):** Sağ altta görev çubuğunun hemen üstünde her zaman üstte kalan taşınabilir kompakt ping barı (canlı RTT rozeti + IP kutusu).
+- **Yerleşik Eklenti Kurulum Yardımcısı (`🧩 Eklenti Kur`):**
+  - Gömülü `extension` ve `native-host` dosyalarını `%LOCALAPPDATA%\Pinger` dizinine çıkartır, Chrome / Edge / Brave / Firefox Registry kayıtlarını yazar, yolu panoya kopyalar ve tarayıcı eklenti sayfalarını doğrudan açar.
+  - Windows ile otomatik başlatma (`HKCU\...\Run`, yönetici izni gerektirmez).
+
+### Derleme ve İndirme
+- **GitHub Actions / Releases:** Her `desktop/` değişikliğinde `PingerDesktop.exe` (hafif, .NET 8 Desktop Runtime gerektirir) ve `PingerDesktop-standalone.exe` (ekstra kurulum gerektirmeyen tek dosya) otomatik derlenir.
+- **Yerel Derleme (Windows):** `.NET 8 SDK` kurulu bilgisayarda [`desktop/build.bat`](desktop/build.bat) dosyasına çift tıklayın veya PowerShell'den `.\desktop\build.ps1` çalıştırın.
+
 ## Sorun Giderme
 
 | Durum | Çözüm |
 | :--- | :--- |
-| `Native host bağlantısı koptu` | [`Pinger/EasyInstall.bat`](Pinger/EasyInstall.bat) dosyasını tekrar çalıştırın, eklentiyi yenileyip sayfada `F5` yapın. |
-| Klasör taşındığı için host bulunamıyor | [`Pinger/EasyInstall.bat`](Pinger/EasyInstall.bat) dosyasını yeni klasörden tekrar çalıştırın. |
+| `Native host bağlantısı koptu` | [`Pinger/EasyInstall.bat`](Pinger/EasyInstall.bat) veya Pinger Desktop içindeki **Kur / Onar** butonunu çalıştırın, eklentiyi yenileyip sayfada `F5` yapın. |
+| Klasör taşındığı için host bulunamıyor | [`Pinger/EasyInstall.bat`](Pinger/EasyInstall.bat) veya Pinger Desktop **Kur / Onar** ile yeni klasörden tekrar kaydedin. |
 | IP üzerinde tarayıcının normal sağ tık menüsü lazım | **`Shift` + Sağ Tık** yaptığınızda Pinger menüsü atlanır ve tarayıcı menüsü açılır. |
 
 ## Lisans

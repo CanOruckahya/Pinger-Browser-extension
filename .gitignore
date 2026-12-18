@@ -10,3 +10,9 @@ Pinger/native-host/com.pinger.host.firefox.json
 .DS_Store
 Thumbs.db
 node_modules/
+
+# .NET Desktop App build outputs
+desktop/**/bin/
+desktop/**/obj/
+desktop/dist/
+*.user

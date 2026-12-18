@@ -92,10 +92,34 @@ Refresh any webpage (`F5`), select or right-click an IP/host, and pick **Pingle*
 
 </details>
 
+## Pinger Desktop (Windows `.exe`)
+
+A lightweight Windows system-tray companion app that sits in the bottom-right notification area:
+
+- **Instant Bottom-Right Flyout (`Ctrl + Alt + P` or tray left-click):**
+  - **Basic Mode (default):** Auto-focused IP/Host input (`Enter` to ping immediately), recent target chips, live RTT sparkline, and color-coded log.
+  - **Advanced Mode:** Full **Ping (`-t` / `4` / `10`)**, **Tracert**, **TCP Port Scanner**, **DNS / Reverse PTR**, 4 live stat cards, outage/recovery toast alerts (`🔔`), and timestamped/copyable log.
+  - **Pinned Mini-Widget (`📌`):** Draggable always-on-top mini bar anchored above the bottom-right taskbar with live RTT badge + quick IP input.
+- **Built-in Browser Extension Setup Helper (`🧩 Eklenti Kur`):**
+  - Extracts embedded `extension/` and `native-host/` files to `%LOCALAPPDATA%\Pinger`, registers HKCU NativeMessagingHosts keys for Chrome, Edge, Brave, and Firefox, copies the extension path to clipboard, and opens browser extension pages directly.
+  - Optional HKCU `Run` autostart (no admin/UAC required).
+
+### Build & Releases
+- **GitHub Actions / Releases:** Automatically builds both `PingerDesktop.exe` (lightweight single-file requiring .NET 8 Desktop Runtime) and `PingerDesktop-standalone.exe` (self-contained single-file EXE).
+- **Local Build (Windows):** With `.NET 8 SDK` installed, double-click [`desktop/build.bat`](desktop/build.bat) or run `.\desktop\build.ps1`.
+
 ## Project Structure
 
 ```text
 Pinger-Browser-extension/
+├── .github/workflows/
+│   └── build-desktop.yml       # Automated Windows EXE build & test workflow
+├── desktop/
+│   ├── Pinger.Desktop.sln      # .NET 8 solution
+│   ├── Pinger.Core/            # Target validation, metrics, async diagnostics, installer core
+│   ├── Pinger.Core.Tests/      # Unit & integration tests
+│   ├── Pinger.Desktop/         # WinForms tray app, flyout, mini-widget, setup helper
+│   ├── build.ps1 / build.bat   # Local Windows EXE build scripts
 ├── docs/assets/                # README banner & UI preview SVGs
 ├── scripts/
 │   └── easy-install.ps1        # One-line PowerShell installer
@@ -114,8 +138,8 @@ Pinger-Browser-extension/
 
 | Symptom | Fix |
 | :--- | :--- |
-| `Native host bağlantısı koptu` | Run [`Pinger/EasyInstall.bat`](Pinger/EasyInstall.bat) again, reload the extension, and refresh the page (`F5`). |
-| Host missing after moving folder | Re-run [`Pinger/EasyInstall.bat`](Pinger/EasyInstall.bat) from the new folder location. |
+| `Native host bağlantısı koptu` | Run [`Pinger/EasyInstall.bat`](Pinger/EasyInstall.bat) or click **Kur / Onar** in Pinger Desktop, reload the extension, and refresh the page (`F5`). |
+| Host missing after moving folder | Re-run [`Pinger/EasyInstall.bat`](Pinger/EasyInstall.bat) or Pinger Desktop **Kur / Onar** from the new location. |
 | Need the browser's default right-click menu on an IP | Hold **`Shift` + Right-Click** on the IP/link to bypass Pinger's custom menu. |
 | Enable verbose native host debug logging | Set `PINGER_DEBUG=1` in the environment before launching the browser (`Pinger/native-host/host-debug.log`). |
 
