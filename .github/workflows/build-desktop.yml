@@ -5,10 +5,6 @@ on:
     branches:
       - main
       - "feat/**"
-    paths:
-      - "desktop/**"
-      - "Pinger/**"
-      - ".github/workflows/build-desktop.yml"
     tags:
       - "v*"
   pull_request:
@@ -53,6 +49,8 @@ jobs:
             --self-contained false `
             -p:PublishSingleFile=true `
             -p:IncludeNativeLibrariesForSelfExtract=true `
+            -p:DebugType=none `
+            -p:DebugSymbols=false `
             -o dist/light
 
       - name: Publish standalone PingerDesktop-standalone.exe
@@ -64,6 +62,8 @@ jobs:
             -p:PublishSingleFile=true `
             -p:IncludeNativeLibrariesForSelfExtract=true `
             -p:EnableCompressionInSingleFile=true `
+            -p:DebugType=none `
+            -p:DebugSymbols=false `
             -o dist/standalone
           Move-Item dist/standalone/PingerDesktop.exe dist/standalone/PingerDesktop-standalone.exe -Force
 

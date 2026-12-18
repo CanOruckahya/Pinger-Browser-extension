@@ -243,8 +243,16 @@ internal sealed class MiniWidgetForm : Form
             Theme.StyleButton(_btnStartStop, primary: true);
         }
 
-        ExtensionSetupStatus setupStatus = _app.Installer.GetStatus();
-        Theme.StyleButton(_btnSetup, active: setupStatus.IsReady);
+        if (_app.IsExtensionReady)
+        {
+            Theme.StyleButton(_btnSetup, active: true);
+        }
+        else
+        {
+            Theme.StyleButton(_btnSetup);
+            _btnSetup.FlatAppearance.BorderColor = Theme.Warn;
+            _btnSetup.ForeColor = Theme.Warn;
+        }
 
         string avg = snap.AvgRtt.HasValue ? $"{snap.AvgRtt.Value}ms" : "-";
         string targetInfo = string.IsNullOrWhiteSpace(_app.CurrentTarget) ? "-" : _app.CurrentTarget;
@@ -258,13 +266,15 @@ internal sealed class MiniWidgetForm : Form
     private void PositionWidget()
     {
         Rectangle wa = (Screen.PrimaryScreen ?? Screen.FromPoint(Cursor.Position)).WorkingArea;
-        int defaultX = wa.Right - Width - 12;
-        int defaultY = wa.Bottom - Height - 12;
+        int margin = LogicalToDeviceUnits(12);
+        int minPad = LogicalToDeviceUnits(4);
+        int defaultX = wa.Right - Width - margin;
+        int defaultY = wa.Bottom - Height - margin;
 
         if (_app.Settings.MiniX.HasValue && _app.Settings.MiniY.HasValue)
         {
-            int x = Math.Clamp(_app.Settings.MiniX.Value, wa.Left + 4, Math.Max(wa.Left + 4, wa.Right - Width - 4));
-            int y = Math.Clamp(_app.Settings.MiniY.Value, wa.Top + 4, Math.Max(wa.Top + 4, wa.Bottom - Height - 4));
+            int x = Math.Clamp(_app.Settings.MiniX.Value, wa.Left + minPad, Math.Max(wa.Left + minPad, wa.Right - Width - minPad));
+            int y = Math.Clamp(_app.Settings.MiniY.Value, wa.Top + minPad, Math.Max(wa.Top + minPad, wa.Bottom - Height - minPad));
             Location = new Point(x, y);
         }
         else

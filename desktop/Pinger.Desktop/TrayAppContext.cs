@@ -34,6 +34,7 @@ internal sealed class TrayAppContext : ApplicationContext
     public AppSettings Settings { get; }
     public PingStatsTracker Stats { get; } = new();
     public WindowsExtensionInstaller Installer { get; } = new();
+    public bool IsExtensionReady { get; private set; }
     public bool IsRunning { get; private set; }
     public DiagnosticTool ActiveTool { get; private set; } = DiagnosticTool.Ping;
     public string CurrentTarget { get; private set; } = string.Empty;
@@ -50,6 +51,7 @@ internal sealed class TrayAppContext : ApplicationContext
         CurrentTarget = string.IsNullOrWhiteSpace(Settings.LastTarget)
             ? (Settings.RecentTargets.FirstOrDefault() ?? string.Empty)
             : Settings.LastTarget;
+        IsExtensionReady = Installer.GetStatus().IsReady;
 
         _showSignal = showSignal;
         if (_showSignal is not null)
@@ -158,6 +160,12 @@ internal sealed class TrayAppContext : ApplicationContext
                 "Sağ alt tepsiden veya Ctrl+Alt+P ile hızlı ping açabilirsiniz.",
                 ToolTipIcon.Info);
         }
+    }
+
+    public void RefreshExtensionReadyStatus()
+    {
+        IsExtensionReady = Installer.GetStatus().IsReady;
+        SyncAllViews();
     }
 
     public void SetActiveTool(DiagnosticTool tool)

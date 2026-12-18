@@ -33,6 +33,8 @@ if ($Mode -eq "All" -or $Mode -eq "Light") {
     --self-contained false `
     -p:PublishSingleFile=true `
     -p:IncludeNativeLibrariesForSelfExtract=true `
+    -p:DebugType=none `
+    -p:DebugSymbols=false `
     -o $LightOut
   if ($LASTEXITCODE -ne 0) { throw "Light publish basarisiz." }
 }
@@ -45,6 +47,8 @@ if ($Mode -eq "All" -or $Mode -eq "Standalone") {
     -p:PublishSingleFile=true `
     -p:IncludeNativeLibrariesForSelfExtract=true `
     -p:EnableCompressionInSingleFile=true `
+    -p:DebugType=none `
+    -p:DebugSymbols=false `
     -o $StandaloneOut
   if ($LASTEXITCODE -ne 0) { throw "Standalone publish basarisiz." }
 

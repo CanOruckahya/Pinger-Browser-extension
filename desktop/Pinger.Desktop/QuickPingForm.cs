@@ -114,7 +114,7 @@ internal sealed class QuickPingForm : Form
         ForeColor = Theme.Text;
         Padding = new Padding(12);
         KeyPreview = true;
-        Size = new Size(BasicWidth, BasicHeight);
+        Size = new Size(LogicalToDeviceUnits(BasicWidth), LogicalToDeviceUnits(BasicHeight));
 
         // 1. Header
         _headerPanel = new Panel
@@ -125,10 +125,21 @@ internal sealed class QuickPingForm : Form
         };
         Theme.EnableDragMove(_headerPanel, this);
 
+        var headerLeftFlow = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Left,
+            AutoSize = true,
+            FlowDirection = FlowDirection.LeftToRight,
+            WrapContents = false,
+            BackColor = Theme.Bg,
+            Padding = new Padding(0, 4, 0, 0)
+        };
+        Theme.EnableDragMove(headerLeftFlow, this);
+
         _dotPanel = new Panel
         {
-            Location = new Point(0, 10),
             Size = new Size(10, 10),
+            Margin = new Padding(0, 6, 6, 0),
             BackColor = Theme.Bg
         };
         _dotPanel.Paint += (_, e) =>
@@ -144,7 +155,7 @@ internal sealed class QuickPingForm : Form
             Font = Theme.UiFont(11f, FontStyle.Bold),
             ForeColor = Theme.Text,
             AutoSize = true,
-            Location = new Point(15, 4)
+            Margin = new Padding(0, 0, 6, 0)
         };
         Theme.EnableDragMove(_lblTitle, this);
 
@@ -156,8 +167,13 @@ internal sealed class QuickPingForm : Form
             BackColor = Color.FromArgb(20, 44, 78),
             Padding = new Padding(5, 2, 5, 2),
             AutoSize = true,
-            Location = new Point(74, 7)
+            Margin = new Padding(0, 2, 4, 0)
         };
+        Theme.EnableDragMove(_lblBadge, this);
+
+        headerLeftFlow.Controls.Add(_dotPanel);
+        headerLeftFlow.Controls.Add(_lblTitle);
+        headerLeftFlow.Controls.Add(_lblBadge);
 
         _lblStatus = new Label
         {
@@ -165,7 +181,7 @@ internal sealed class QuickPingForm : Form
             Font = Theme.UiFont(8.5f, FontStyle.Bold),
             ForeColor = Theme.Muted,
             AutoSize = true,
-            Anchor = AnchorStyles.Top | AnchorStyles.Right
+            Margin = new Padding(0, 4, 4, 0)
         };
 
         var headerRightFlow = new FlowLayoutPanel
@@ -238,23 +254,15 @@ internal sealed class QuickPingForm : Form
         Theme.StyleButton(_btnHide);
         _btnHide.Click += (_, _) => HideFlyout();
 
+        headerRightFlow.Controls.Add(_lblStatus);
         headerRightFlow.Controls.Add(_btnMode);
         headerRightFlow.Controls.Add(_btnHeaderSetup);
         headerRightFlow.Controls.Add(_btnNotify);
         headerRightFlow.Controls.Add(_btnPinMini);
         headerRightFlow.Controls.Add(_btnHide);
 
-        _headerPanel.Controls.Add(_dotPanel);
-        _headerPanel.Controls.Add(_lblTitle);
-        _headerPanel.Controls.Add(_lblBadge);
-        _headerPanel.Controls.Add(_lblStatus);
+        _headerPanel.Controls.Add(headerLeftFlow);
         _headerPanel.Controls.Add(headerRightFlow);
-        _headerPanel.Resize += (_, _) =>
-        {
-            _lblStatus.Location = new Point(
-                Math.Max(120, headerRightFlow.Left - _lblStatus.Width - 6),
-                7);
-        };
 
         // 2. Advanced 5-tab bar
         _tabsBar = new TableLayoutPanel
@@ -295,7 +303,11 @@ internal sealed class QuickPingForm : Form
             Dock = DockStyle.Fill,
             Visible = false
         };
-        _setupPanel.StatusChanged += () => UpdateHeaderBadges();
+        _setupPanel.StatusChanged += () =>
+        {
+            _app.RefreshExtensionReadyStatus();
+            UpdateHeaderBadges();
+        };
         _setupPanel.BeforeModalDialog += () => _isModalOpen = true;
         _setupPanel.AfterModalDialog += () => _isModalOpen = false;
 
@@ -721,7 +733,9 @@ internal sealed class QuickPingForm : Form
         if (IsDisposed) return;
 
         bool isBasic = _app.Settings.UiMode != "advanced" && !_setupTabSelected;
-        Size targetSize = isBasic ? new Size(BasicWidth, BasicHeight) : new Size(AdvWidth, AdvHeight);
+        Size targetSize = isBasic
+            ? new Size(LogicalToDeviceUnits(BasicWidth), LogicalToDeviceUnits(BasicHeight))
+            : new Size(LogicalToDeviceUnits(AdvWidth), LogicalToDeviceUnits(AdvHeight));
 
         _suppressAutoHide = true;
         try
@@ -779,7 +793,6 @@ internal sealed class QuickPingForm : Form
         // Running state controls
         _btnRun.Enabled = !running;
         _btnStop.Enabled = running;
-        _txtTarget.Enabled = !running;
         _tabPing.Enabled = !running;
         _tabTracert.Enabled = !running;
         _tabPort.Enabled = !running;
@@ -912,8 +925,10 @@ internal sealed class QuickPingForm : Form
     private void PositionBottomRight()
     {
         Rectangle wa = (Screen.PrimaryScreen ?? Screen.FromPoint(Cursor.Position)).WorkingArea;
-        int x = Math.Max(wa.Left + 8, wa.Right - Width - 12);
-        int y = Math.Max(wa.Top + 8, wa.Bottom - Height - 12);
+        int margin = LogicalToDeviceUnits(12);
+        int minPad = LogicalToDeviceUnits(8);
+        int x = Math.Max(wa.Left + minPad, wa.Right - Width - margin);
+        int y = Math.Max(wa.Top + minPad, wa.Bottom - Height - margin);
         Location = new Point(x, y);
     }
 
@@ -966,8 +981,7 @@ internal sealed class QuickPingForm : Form
 
     private void UpdateHeaderBadges()
     {
-        ExtensionSetupStatus status = _app.Installer.GetStatus();
-        if (status.IsReady)
+        if (_app.IsExtensionReady)
         {
             Theme.StyleButton(_btnHeaderSetup, active: true);
             _toolTip.SetToolTip(_btnHeaderSetup, "Eklenti ve Native Host hazır (Yönet)");
