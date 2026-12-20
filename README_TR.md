@@ -7,6 +7,7 @@
   <img src="https://img.shields.io/badge/manifest-MV3-3ecf8e?style=for-the-badge" alt="Manifest V3" />
   <img src="https://img.shields.io/badge/taray%C4%B1c%C4%B1lar-Chrome%20%7C%20Edge%20%7C%20Brave%20%7C%20Firefox-58a6ff?style=for-the-badge" alt="Desteklenen Tarayıcılar" />
   <img src="https://img.shields.io/badge/platform-Windows%20Native%20Host-0078d4?style=for-the-badge" alt="Windows Native Host" />
+  <a href="https://github.com/CanOruckahya/Mini-Pinger-System-Tray"><img src="https://img.shields.io/badge/Masa%C3%BCst%C3%BC-Mini%20Pinger%20Sistem%20Tepsisi-22C55E?style=for-the-badge" alt="Mini Pinger Sistem Tepsisi" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/lisans-MIT-8b9bb0?style=for-the-badge" alt="MIT Lisansı" /></a>
 </p>
 
@@ -17,6 +18,9 @@
 ---
 
 **Pinger**, Windows Native Messaging Host (Node.js + otomatik PowerShell yedeği) ile çalışan hafif bir Manifest V3 tarayıcı eklentisidir. Herhangi bir web sayfasında bir IP adresini veya host adını seçip sağ tıklayarak tarayıcıdan çıkmadan canlı **ICMP Ping**, **Tracert**, **TCP Port Taraması** ve **DNS / Reverse PTR Sorgusu** çalıştırabilirsiniz.
+
+> [!TIP]
+> **Masaüstü Eşlikçisi:** Windows görev çubuğunda sürekli canlı gecikme (RTT) görmek ister misiniz? [**Mini Pinger for System Tray**](https://github.com/CanOruckahya/Mini-Pinger-System-Tray) — `Ctrl + Alt + P` hızlı paneli, her zaman üstte kalan Mini Çubuk ve bu eklentiyi **tek tıkla** kuran `.NET 8` masaüstü uygulaması ([EXE İndir](https://github.com/CanOruckahya/Mini-Pinger-System-Tray/releases/latest)).
 
 ## Görsel Önizleme
 

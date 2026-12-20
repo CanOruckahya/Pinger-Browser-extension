@@ -7,6 +7,7 @@
   <img src="https://img.shields.io/badge/manifest-MV3-3ecf8e?style=for-the-badge" alt="Manifest V3" />
   <img src="https://img.shields.io/badge/browsers-Chrome%20%7C%20Edge%20%7C%20Brave%20%7C%20Firefox-58a6ff?style=for-the-badge" alt="Supported Browsers" />
   <img src="https://img.shields.io/badge/platform-Windows%20Native%20Host-0078d4?style=for-the-badge" alt="Windows Native Host" />
+  <a href="https://github.com/CanOruckahya/Mini-Pinger-System-Tray"><img src="https://img.shields.io/badge/Desktop%20App-Mini%20Pinger%20System%20Tray-22C55E?style=for-the-badge" alt="Mini Pinger for System Tray" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-8b9bb0?style=for-the-badge" alt="MIT License" /></a>
 </p>
 
@@ -17,6 +18,9 @@
 ---
 
 **Pinger** is a lightweight Manifest V3 browser extension paired with a zero-dependency Windows Native Messaging Host (Node.js with automatic PowerShell fallback). Select or right-click any IP address or hostname on any webpage to run live **ICMP Ping**, **Traceroute**, **TCP Port Checks**, and **DNS / Reverse PTR Lookups** without leaving your browser.
+
+> [!TIP]
+> **Desktop Companion:** Prefer a live latency icon right in your Windows taskbar? Check out [**Mini Pinger for System Tray**](https://github.com/CanOruckahya/Mini-Pinger-System-Tray) — a lightweight `.NET 8` tray app with `Ctrl + Alt + P` flyout, always-on-top Mini Bar, and a **1-click installer** for this browser extension ([Download EXE](https://github.com/CanOruckahya/Mini-Pinger-System-Tray/releases/latest)).
 
 ## Visual Preview
 
